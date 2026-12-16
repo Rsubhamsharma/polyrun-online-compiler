@@ -1,0 +1,36 @@
+name = "polyrun"
+account_id = "722025fbc16f22df185ea80cd24b28e3"
+main = "src/worker.js"
+compatibility_date = "2026-12-01"
+preview_urls = false
+
+[assets]
+directory = "./public"
+
+# Secrets are set with `wrangler secret put` and never live in this file:
+#   JDOODLE_CLIENT_ID, JDOODLE_CLIENT_SECRET, POLYRUN_PASSCODE, SESSION_SECRET
+
+[vars]
+DAILY_LIMIT = "200"
+UPSTREAM_TIMEOUT_MS = "45000"
+
+# Runs go to Subham's own InstaBox machine through its token-gated private port. Removing
+# these two lines switches the site back to JDoodle without touching anything else.
+RUNNER_URL = "https://8099-agq3dqsowghrn3l6m4s56xr32m.instabox.tech"
+INSTABOX_MACHINE_ID = "m_agq3dqsowghrn3l6m4s56xr32m"
+RUNNER_TIMEOUT_MS = "45000"
+
+# Concurrency-safe daily counter. SQLite-backed Durable Objects are the only kind the
+# Workers Free plan allows, and they are what makes the cap exact.
+[[durable_objects.bindings]]
+name = "RUN_COUNTER"
+class_name = "RunCounter"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["RunCounter"]
+
+# Keep-alive for the runner machine. A lease counts as use and wakes an idle-paused machine;
+# the maximum run (120 min on the free plan) still ends it, so the same job resumes or starts it.
+[triggers]
+crons = ["*/10 * * * *"]

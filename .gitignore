@@ -1,0 +1,33 @@
+# dependencies
+node_modules/
+
+# Cloudflare build output and local state
+dist/
+.wrangler/
+
+# secrets: never commit these
+.dev.vars
+.env
+.env.*
+*.pem
+
+# local artifacts
+*.log
+*.zip
+.DS_Store
+
+# Local runtime credentials
+machine-env.json
+.dev.vars*
+
+# Python caches and test coverage
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+.coverage.*
+coverage/
+
+# Windows Explorer metadata
+Thumbs.db
+Desktop.ini
